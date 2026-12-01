@@ -58,6 +58,7 @@ spec:
                   mkdir -p "$(dirname "$dst")"
                   cp "/restore/staging/sqlite/$(basename "$db")" "$dst"
                   chown "$(stat -c %u:%g "$(dirname "$dst")")" "$dst"
+                  chmod g+w "$dst"
                 done
               fi
 
