@@ -1,0 +1,118 @@
+# Fills an empty PVC from the latest restic snapshot before the app starts on
+# it. Runs on every sync and does nothing unless the volume is empty, so a
+# fresh cluster or a lost PVC comes back without any manual step.
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pvc-restore
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      # Root, so restic puts file ownership back as it was.
+      securityContext:
+        runAsUser: 0
+        runAsGroup: 0
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: restic
+          image: restic/restic:0.20.0
+          securityContext:
+            allowPrivilegeEscalation: false
+          command:
+            - /bin/sh
+            - -ceu
+            - |
+              if [ -n "$(ls -A /data)" ]; then
+                echo "/data is not empty, nothing to restore"
+                exit 0
+              fi
+
+              rc=0
+              restic cat config >/dev/null || rc=$?
+              if [ "$rc" -eq 10 ]; then
+                echo "no restic repository yet, nothing to restore"
+                exit 0
+              fi
+              [ "$rc" -eq 0 ] || exit "$rc"
+
+              if [ "$(restic snapshots --host "$RESTIC_HOST" --tag pvc --latest 1 --json)" = "[]" ]; then
+                echo "no snapshots for $RESTIC_HOST, nothing to restore"
+                exit 0
+              fi
+
+              restic restore latest --host "$RESTIC_HOST" --tag pvc --target / --include /data
+
+              if [ -n "${SQLITE_DATABASES:-}" ]; then
+                restic restore latest --host "$RESTIC_HOST" --tag pvc --target /restore --include /staging/sqlite
+                for db in $SQLITE_DATABASES; do
+                  dst="/data/$db"
+                  mkdir -p "$(dirname "$dst")"
+                  cp "/restore/staging/sqlite/$(basename "$db")" "$dst"
+                  chown "$(stat -c %u:%g "$(dirname "$dst")")" "$dst"
+                done
+              fi
+
+              ls -la /data
+          env:
+            - name: RESTIC_REPOSITORY
+              value: REPLACED-BY-VALUES
+            - name: RESTIC_HOST
+              value: REPLACED-BY-VALUES
+            - name: SQLITE_DATABASES
+              value: REPLACED-BY-VALUES
+            - name: RESTIC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: pvc-backup-s3
+                  key: RESTIC_PASSWORD
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: pvc-backup-s3
+                  key: ACCESS_KEY_ID
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: pvc-backup-s3
+                  key: ACCESS_SECRET_KEY
+            - name: AWS_DEFAULT_REGION
+              value: garage
+            - name: RESTIC_CACHE_DIR
+              value: /cache
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: restore
+              mountPath: /restore
+            - name: cache
+              mountPath: /cache
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: REPLACED-BY-VALUES
+        - name: restore
+          emptyDir: {}
+        - name: cache
+          emptyDir:
+            sizeLimit: 2Gi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Gi

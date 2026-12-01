@@ -83,6 +83,11 @@ spec:
                 - /bin/sh
                 - -ceu
                 - |
+                  [ -n "$(ls -A /data)" ] || {
+                    echo "/data is empty, refusing to back it up" >&2
+                    exit 1
+                  }
+
                   excludes=""
                   for db in ${SQLITE_DATABASES:-}; do
                     for suffix in "" -journal -wal -shm; do

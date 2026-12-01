@@ -9,14 +9,17 @@ spec:
   storage:
     size: 5Gi
   bootstrap:
-    initdb:
+    recovery:
+      source: garage
       database: bookorbit
       owner: bookorbit
-      postInitApplicationSQL:
-        - CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
-        - CREATE EXTENSION IF NOT EXISTS pg_trgm
-        - CREATE EXTENSION IF NOT EXISTS unaccent
-        - CREATE EXTENSION IF NOT EXISTS vector
+  externalClusters:
+    - name: garage
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: garage-store
+          serverName: bookorbit-postgres
   monitoring:
     enablePodMonitor: true
   plugins:
@@ -24,3 +27,4 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: garage-store
+        serverName: bookorbit-postgres-v2
