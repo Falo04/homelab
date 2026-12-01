@@ -6,6 +6,25 @@ kind: Component
 
 resources:
   - cronjob.yaml
+  - restore-job.yaml
+
+# Sync waves for pvc-restore, see restore-job.yaml.
+patches:
+  - target:
+      kind: SopsSecret
+      name: pvc-backup-s3
+    patch: |
+      - op: add
+        path: /metadata/annotations
+        value:
+          argocd.argoproj.io/sync-wave: "-2"
+  - target:
+      kind: PersistentVolumeClaim
+    patch: |
+      - op: add
+        path: /metadata/annotations
+        value:
+          argocd.argoproj.io/sync-wave: "-1"
 
 replacements:
   - source:
@@ -19,6 +38,12 @@ replacements:
         fieldPaths:
           - spec.jobTemplate.spec.template.spec.volumes.[name=data].persistentVolumeClaim.claimName
           - spec.jobTemplate.spec.template.spec.containers.[name=restic].env.[name=RESTIC_HOST].value
+      - select:
+          kind: Job
+          name: pvc-restore
+        fieldPaths:
+          - spec.template.spec.volumes.[name=data].persistentVolumeClaim.claimName
+          - spec.template.spec.containers.[name=restic].env.[name=RESTIC_HOST].value
 
   - source:
       kind: ConfigMap
@@ -30,6 +55,11 @@ replacements:
           name: pvc-backup
         fieldPaths:
           - spec.jobTemplate.spec.template.spec.containers.[name=restic].env.[name=RESTIC_REPOSITORY].value
+      - select:
+          kind: Job
+          name: pvc-restore
+        fieldPaths:
+          - spec.template.spec.containers.[name=restic].env.[name=RESTIC_REPOSITORY].value
 
   - source:
       kind: ConfigMap
@@ -42,3 +72,8 @@ replacements:
         fieldPaths:
           - spec.jobTemplate.spec.template.spec.initContainers.[name=sqlite-snapshot].env.[name=SQLITE_DATABASES].value
           - spec.jobTemplate.spec.template.spec.containers.[name=restic].env.[name=SQLITE_DATABASES].value
+      - select:
+          kind: Job
+          name: pvc-restore
+        fieldPaths:
+          - spec.template.spec.containers.[name=restic].env.[name=SQLITE_DATABASES].value
