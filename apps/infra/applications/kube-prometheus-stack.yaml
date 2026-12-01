@@ -36,8 +36,8 @@ spec:
 
           prometheus:
             prometheusSpec:
-              retention: 15d
-              retentionSize: 15GiB
+              retention: 7d
+              retentionSize: 5GiB
               enableRemoteWriteReceiver: true
               serviceMonitorSelectorNilUsesHelmValues: false
               podMonitorSelectorNilUsesHelmValues: false
@@ -51,7 +51,7 @@ spec:
                       - ReadWriteOnce
                     resources:
                       requests:
-                        storage: 20Gi
+                        storage: 10Gi
 
           alertmanager:
             config:

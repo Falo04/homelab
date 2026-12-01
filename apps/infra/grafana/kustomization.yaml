@@ -7,7 +7,6 @@ resources:
   - admin-secret.sops.yaml
   - ntfy-secret.sops.yaml
   - tailscale-secret.sops.yaml
-  - postgres.yaml
 
 components:
   - ../../../base/network-policy

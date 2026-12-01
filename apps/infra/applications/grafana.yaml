@@ -14,8 +14,11 @@ spec:
         values: |
           fullnameOverride: grafana
 
+          # SQLite on a small PVC. Everything worth keeping is provisioned from
+          # git and users come via OIDC, so it holds only UI state and isn't backed up.
           persistence:
-            enabled: false
+            enabled: true
+            size: 1Gi
 
           ingress:
             enabled: false
@@ -33,24 +36,7 @@ spec:
               provider:
                 foldersFromFilesStructure: true
 
-          env:
-            GF_DATABASE_TYPE: postgres
-            GF_DATABASE_HOST: grafana-postgres-rw:5432
-            GF_DATABASE_SSL_MODE: require
-
           envValueFrom:
-            GF_DATABASE_NAME:
-              secretKeyRef:
-                name: grafana-postgres-app
-                key: dbname
-            GF_DATABASE_USER:
-              secretKeyRef:
-                name: grafana-postgres-app
-                key: username
-            GF_DATABASE_PASSWORD:
-              secretKeyRef:
-                name: grafana-postgres-app
-                key: password
             # Kept out of grafana.ini so they never land in the ConfigMap.
             GF_AUTH_GENERIC_OAUTH_CLIENT_ID:
               secretKeyRef:

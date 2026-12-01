@@ -24,6 +24,10 @@ spec:
               seccompProfile:
                 type: RuntimeDefault
 
+          # OIDC goes straight to authentik via oidc.config.
+          dex:
+            enabled: false
+
           configs:
             params:
               server.insecure: true
