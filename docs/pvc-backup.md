@@ -51,9 +51,6 @@ cp /restore/staging/sqlite/<app>.db /data/db/<app>.db
 # rest of the volume
 restic restore <snapshot> --target /restore --include /data
 cp -a /restore/data/. /data/
-
-# on permission errors (wallos: uid 82)
-chown -R 82:82 /data
 ```
 
 The backup CronJob refuses to snapshot an empty `/data`, so a failed restore

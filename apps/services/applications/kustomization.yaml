@@ -4,7 +4,6 @@ kind: Kustomization
 namespace: argocd
 
 resources:
-  - wallos.yaml
   - bookorbit.yaml
   - opengym.yaml
   - trek.yaml

@@ -14,7 +14,7 @@ Add the chart as an extra source on the app's (multi-source) Application.
 `.Release.Namespace` follows the Application's `destination.namespace`:
 
 ```yaml
-# apps/services/applications/wallos.yaml
+# apps/services/applications/<CHANGE_ME>.yaml
 spec:
   sources:
     # ... the app's own sources ...
@@ -22,16 +22,16 @@ spec:
       targetRevision: main
       path: charts/tailnet-node
       helm:
-        releaseName: wallos
+        releaseName: <CHANGE_ME>
         valuesObject:
-          hostname: wallos
-          authSecret: tailscale-auth # from a SopsSecret in apps/services/wallos
+          hostname: <CHANGE_ME>
+          authSecret: tailscale-auth # from a SopsSecret in apps/services/<CHANGE_ME>/tailscale-secret.sops.yaml
           ingress:
             backend:
-              service: wallos
+              service: <CHANGE_ME>
               port: 80
   destination:
-    namespace: wallos
+    namespace: <CHANGE_ME>
     server: https://kubernetes.default.svc
 ```
 

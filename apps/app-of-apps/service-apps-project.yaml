@@ -10,8 +10,6 @@ spec:
     - https://chart.liketrek.com
   destinations:
     - server: https://kubernetes.default.svc
-      namespace: wallos
-    - server: https://kubernetes.default.svc
       namespace: bookorbit
     - server: https://kubernetes.default.svc
       namespace: opengym
