@@ -1,0 +1,54 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: memory-alerts
+  namespace: monitoring
+spec:
+  groups:
+    - name: memory.rules
+      rules:
+        - alert: NodeMemoryRequestsHigh
+          annotations:
+            summary: Memory requests above 85% of allocatable
+            description: >-
+              Pods request {{ $value | humanizePercentage }} of the node's
+              allocatable memory. New pods will soon stay Pending. Give the
+              VM more RAM or remove an app.
+          expr: |-
+            sum(namespace_memory:kube_pod_container_resource_requests:sum)
+              / sum(kube_node_status_allocatable{job="kube-state-metrics", resource="memory"})
+              > 0.85
+          for: 15m
+          labels:
+            severity: warning
+
+        - alert: ContainerOOMKilled
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) was OOM-killed"
+            description: >-
+              The container hit its memory limit and was restarted. Raise the
+              limit if this is normal usage.
+          expr: |-
+            (
+              kube_pod_container_status_restarts_total{job="kube-state-metrics"}
+                - kube_pod_container_status_restarts_total{job="kube-state-metrics"} offset 15m
+              >= 1
+            )
+            and ignoring (reason)
+            min_over_time(kube_pod_container_status_last_terminated_reason{job="kube-state-metrics", reason="OOMKilled"}[15m]) == 1
+          labels:
+            severity: warning
+
+        - alert: ContainerMemoryNearLimit
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) at {{ $value | humanizePercentage }} of its memory limit"
+            description: >-
+              Working set has been above 90% of the limit for 30 minutes. It
+              will be OOM-killed on the next spike.
+          expr: |-
+            max by (namespace, pod, container) (container_memory_working_set_bytes{container!="", container!="POD"})
+              / max by (namespace, pod, container) (kube_pod_container_resource_limits{job="kube-state-metrics", resource="memory"})
+              > 0.9
+          for: 30m
+          labels:
+            severity: warning

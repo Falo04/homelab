@@ -6,6 +6,11 @@ metadata:
 spec:
   retentionPolicy: "30d"
   instanceSidecarConfiguration:
+    resources:
+      requests:
+        memory: 64Mi
+      limits:
+        memory: 384Mi
     env:
       - name: AWS_DEFAULT_REGION
         value: garage

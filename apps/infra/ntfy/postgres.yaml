@@ -8,6 +8,11 @@ spec:
   imageName: ghcr.io/cloudnative-pg/postgresql:17.5
   storage:
     size: 2Gi
+  resources:
+    requests:
+      memory: 160Mi
+    limits:
+      memory: 512Mi
   bootstrap:
     recovery:
       source: garage

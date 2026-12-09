@@ -8,6 +8,11 @@ spec:
   imageName: ghcr.io/cloudnative-pg/postgresql:18.6-standard-trixie
   storage:
     size: 5Gi
+  resources:
+    requests:
+      memory: 192Mi
+    limits:
+      memory: 512Mi
   bootstrap:
     recovery:
       source: garage

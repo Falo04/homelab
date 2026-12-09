@@ -23,12 +23,23 @@ spec:
           ingress:
             enabled: false
 
+          resources:
+            requests:
+              memory: 192Mi
+            limits:
+              memory: 384Mi
+
           admin:
             existingSecret: grafana-admin
             userKey: admin-user
             passwordKey: admin-password
 
           sidecar:
+            resources:
+              requests:
+                memory: 64Mi
+              limits:
+                memory: 160Mi
             dashboards:
               enabled: true
               label: grafana_dashboard

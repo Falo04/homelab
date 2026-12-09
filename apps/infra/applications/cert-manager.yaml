@@ -16,6 +16,23 @@ spec:
             enabled: true
           crds:
             enabled: true
+          resources:
+            requests:
+              memory: 48Mi
+            limits:
+              memory: 128Mi
+          cainjector:
+            resources:
+              requests:
+                memory: 48Mi
+              limits:
+                memory: 128Mi
+          webhook:
+            resources:
+              requests:
+                memory: 24Mi
+              limits:
+                memory: 64Mi
 
     - repoURL: https://github.com/Falo04/homelab.git
       targetRevision: main

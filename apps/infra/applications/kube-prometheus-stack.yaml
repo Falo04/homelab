@@ -34,8 +34,34 @@ spec:
               kubernetesSystem: false
               windows: false
 
+          prometheusOperator:
+            resources:
+              requests:
+                memory: 48Mi
+              limits:
+                memory: 128Mi
+
+          kube-state-metrics:
+            resources:
+              requests:
+                memory: 48Mi
+              limits:
+                memory: 128Mi
+
+          prometheus-node-exporter:
+            resources:
+              requests:
+                memory: 24Mi
+              limits:
+                memory: 64Mi
+
           prometheus:
             prometheusSpec:
+              resources:
+                requests:
+                  memory: 768Mi
+                limits:
+                  memory: 1536Mi
               retention: 7d
               retentionSize: 5GiB
               enableRemoteWriteReceiver: true
@@ -77,6 +103,11 @@ spec:
                           credentials_file: /etc/alertmanager/secrets/alertmanager-ntfy/token
 
             alertmanagerSpec:
+              resources:
+                requests:
+                  memory: 48Mi
+                limits:
+                  memory: 128Mi
               # Mounted at /etc/alertmanager/secrets/<name>/<key>.
               secrets:
                 - alertmanager-ntfy
