@@ -1,22 +1,30 @@
 # Secrets
 
+## Keys
+
+Every file is encrypted to two age keys (`.sops.yaml`):
+
+- **owner key**: for editing locally
+- **cluster key**: used by the operator (`sops-age-key` Secret in
+  `sops-secrets-operator`); also works locally
+
+Either one decrypts every file.
+
 ## Editing
 
 ```fish
-set -x GPG_TTY (tty)   # YubiKey plugged in
+read -sx SOPS_AGE_KEY   # owner key (AGE-SECRET-KEY-PQ-1…)
 sops edit apps/<infra|services>/<app>/<name>.sops.yaml
+set -e SOPS_AGE_KEY
 ```
+
+Or set `SOPS_AGE_KEY_CMD` to a command that prints the key, so sops fetches it
+on every call and nothing stays in the environment.
 
 Commit and push. If the file's header comment says so, restart the app:
 
 ```bash
 kubectl -n <namespace> rollout restart deploy/<name>        # or statefulset/<name>
-```
-
-Without the YubiKey, use the cluster key:
-
-```bash
-bash -c 'read -rsp "key: " k; echo; SOPS_AGE_KEY="$k" sops edit <file>'
 ```
 
 Never `sops decrypt <file> > <file>`. Once per clone:
@@ -49,12 +57,16 @@ Add the file under `resources:` in the app's `kustomization.yaml`.
 
 ## Rotating keys
 
-1. Change the keys in `.sops.yaml`.
-2. Re-encrypt every file:
+1. New cluster key: add it to the `sops-age-key` Secret next to the old one
+   (`keys.txt`, one key per line) and restart the operator.
+2. Change the keys in `.sops.yaml`.
+3. Re-encrypt every file (with a key that is still valid in `SOPS_AGE_KEY`):
 
-   ```bash
-   find . -name '*.sops.yaml' -not -path './.sops.yaml' -exec sops updatekeys -y {} \;
+   ```fish
+   for f in (git ls-files '*.sops.yaml' | grep -v '^\.sops\.yaml$'); sops updatekeys -y $f; end
    ```
 
-3. New cluster key: replace the `sops-age-key` Secret in `sops-secrets-operator`.
-4. Leaked cluster key: also rotate every secret value.
+4. Push, check `kubectl get sopssecrets -A`, then remove the old key from
+   `sops-age-key`.
+5. Leaked key: also rotate every secret value, the git history keeps the old
+   ciphertexts.
