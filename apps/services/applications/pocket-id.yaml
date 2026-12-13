@@ -23,6 +23,7 @@ spec:
                   key: uri
           env:
             TRUST_PROXY: "true"
+            TRUSTED_PLATFORM: CF-Connecting-IP
             FILE_BACKEND: database
             ANALYTICS_DISABLED: "true"
 
