@@ -24,7 +24,7 @@ spec:
               seccompProfile:
                 type: RuntimeDefault
 
-          # OIDC goes straight to authentik via oidc.config.
+          # OIDC goes straight to Pocket ID via oidc.config.
           dex:
             enabled: false
 
@@ -73,8 +73,8 @@ spec:
               # Re-enable it temporarily if SSO is not available.
               admin.enabled: false
               oidc.config: |
-                name: authentik
-                issuer: https://sso.felixwallner.com/application/o/argocd/
+                name: Pocket ID
+                issuer: https://sso.felixwallner.com
                 clientID: $argocd-oidc:clientID
                 clientSecret: $argocd-oidc:clientSecret
                 requestedScopes:
@@ -82,13 +82,12 @@ spec:
                   - profile
                   - email
                   - groups
-                logoutURL: https://sso.felixwallner.com/application/o/argocd/end-session/
+                logoutURL: https://sso.felixwallner.com/api/oidc/end-session
             rbac:
               policy.default: ""
               scopes: "[groups]"
               policy.csv: |
-                g, admins, role:admin
-                g, viewers, role:readonly
+                g, admin, role:admin
 
     - repoURL: https://github.com/Falo04/homelab.git
       targetRevision: main

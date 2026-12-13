@@ -31,7 +31,12 @@ spec:
             ALLOWED_ORIGINS: "https://trek.felixwallner.com"
             TRUST_PROXY: "1"
             FORCE_HTTPS: "true"
-            OIDC_DISPLAY_NAME: "authentik"
+            OIDC_ISSUER: "https://sso.felixwallner.com"
+            OIDC_DISCOVERY_URL: "https://sso.felixwallner.com/.well-known/openid-configuration"
+            OIDC_DISPLAY_NAME: "Pocket ID"
+            OIDC_SCOPE: "openid email profile groups"
+            OIDC_ADMIN_CLAIM: "groups"
+            OIDC_ADMIN_VALUE: "admin"
             OIDC_ONLY: "true"
             TREK_PLUGINS_ENABLED: "false"
 
