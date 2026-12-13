@@ -9,7 +9,6 @@ spec:
     - https://github.com/Falo04/homelab.git
     - https://argoproj.github.io/argo-helm
     - https://charts.jetstack.io
-    - https://charts.goauthentik.io
     - https://github.com/cloudnative-pg/cloudnative-pg.git
     - https://cloudnative-pg.github.io/charts
     - https://grafana.github.io/helm-charts
@@ -29,8 +28,6 @@ spec:
       namespace: sops-secrets-operator
     - server: https://kubernetes.default.svc
       namespace: cnpg-system
-    - server: https://kubernetes.default.svc
-      namespace: authentik
     - server: https://kubernetes.default.svc
       namespace: grafana
     - server: https://kubernetes.default.svc

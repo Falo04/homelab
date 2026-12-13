@@ -6,7 +6,6 @@ namespace: argocd
 resources:
   - alloy.yaml
   - argocd.yaml
-  - authentik.yaml
   - cert-manager.yaml
   - cloudflared.yaml
   - cloudnativepg.yaml

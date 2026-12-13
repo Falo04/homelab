@@ -23,18 +23,6 @@ spec:
         - port: 53
           protocol: TCP
 
-    # Public app: sso.felixwallner.com
-    - to:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: authentik
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: authentik
-              app.kubernetes.io/component: server
-      ports:
-        - port: http
-
     # Public app: trek.felixwallner.com
     - to:
         - namespaceSelector:
@@ -46,7 +34,7 @@ spec:
       ports:
         - port: http
 
-    # Public app: soo.felixwallner.com
+    # Public app: sso.felixwallner.com
     - to:
         - namespaceSelector:
             matchLabels:
