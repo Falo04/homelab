@@ -8,6 +8,7 @@ spec:
   sourceRepos:
     - https://github.com/Falo04/homelab.git
     - https://chart.liketrek.com
+    - oci://ghcr.io/pocket-id/charts/pocket-id
   destinations:
     - server: https://kubernetes.default.svc
       namespace: bookorbit
@@ -17,6 +18,8 @@ spec:
       namespace: trek
     - server: https://kubernetes.default.svc
       namespace: livesync
+    - server: https://kubernetes.default.svc
+      namespace: pocket-id
   clusterResourceWhitelist:
     - group: ""
       kind: Namespace

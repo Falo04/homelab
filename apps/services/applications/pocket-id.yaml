@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pocket-id
+  namespace: argocd
+spec:
+  project: service-apps-project
+  sources:
+    - repoURL: oci://ghcr.io/pocket-id/charts/pocket-id
+      targetRevision: 3.0.0
+      helm:
+        releaseName: pocket-id
+        valuesObject:
+          appUrl: https://sso.felixwallner.com
+          replicaCount: 1
+          existingSecret: pocket-id-app
+          extraEnv:
+            - name: DB_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: pocket-id-postgres-app
+                  key: uri
+          env:
+            TRUST_PROXY: "true"
+            FILE_BACKEND: database
+            ANALYTICS_DISABLED: "true"
+
+    - repoURL: https://github.com/Falo04/homelab.git
+      targetRevision: main
+      path: apps/services/pocket-id
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: pocket-id
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

@@ -46,6 +46,17 @@ spec:
       ports:
         - port: http
 
+    # Public app: soo.felixwallner.com
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: pocket-id
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: pocket-id
+      ports:
+        - port: http
+
     # Cloudflare edge
     - to:
         - ipBlock:
