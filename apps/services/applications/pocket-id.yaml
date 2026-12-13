@@ -8,6 +8,7 @@ spec:
   sources:
     - repoURL: oci://ghcr.io/pocket-id/charts/pocket-id
       targetRevision: 3.0.0
+      path: .
       helm:
         releaseName: pocket-id
         valuesObject:
