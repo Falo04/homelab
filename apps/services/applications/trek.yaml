@@ -36,7 +36,7 @@ spec:
             OIDC_DISPLAY_NAME: "Pocket ID"
             OIDC_SCOPE: "openid email profile groups"
             OIDC_ADMIN_CLAIM: "groups"
-            OIDC_ADMIN_VALUE: "admin"
+            OIDC_ADMIN_VALUE: "admins"
             OIDC_ONLY: "true"
             TREK_PLUGINS_ENABLED: "false"
 

@@ -87,7 +87,7 @@ spec:
               policy.default: ""
               scopes: "[groups]"
               policy.csv: |
-                g, admin, role:admin
+                g, admins, role:admin
 
     - repoURL: https://github.com/Falo04/homelab.git
       targetRevision: main

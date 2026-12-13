@@ -160,7 +160,7 @@ spec:
               signout_redirect_url: https://sso.felixwallner.com/api/oidc/end-session
               use_pkce: true
               use_refresh_token: true
-              role_attribute_path: contains(groups[*], 'admin') && 'Admin' || 'Viewer'
+              role_attribute_path: contains(groups[*], 'admins') && 'Admin' || 'Viewer'
               role_attribute_strict: false
               allow_assign_grafana_admin: true
 
