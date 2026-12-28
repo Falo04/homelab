@@ -15,4 +15,5 @@ resources:
   - loki.yaml
   - sops-secrets-operator.yaml
   - ntfy.yaml
+  - pocket-id.yaml
   - tempo.yaml

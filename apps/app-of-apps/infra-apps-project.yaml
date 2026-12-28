@@ -4,7 +4,7 @@ metadata:
   name: infra-apps-project
   namespace: argocd
 spec:
-  description: "All infra apps"
+  description: "Cluster-scoped or depended on by other apps"
   sourceRepos:
     - https://github.com/Falo04/homelab.git
     - https://argoproj.github.io/argo-helm
@@ -15,6 +15,7 @@ spec:
     - https://prometheus-community.github.io/helm-charts
     - https://grafana-community.github.io/helm-charts
     - https://isindir.github.io/sops-secrets-operator/
+    - oci://ghcr.io/pocket-id/charts/pocket-id
   destinations:
     - server: https://kubernetes.default.svc
       namespace: argocd
@@ -42,6 +43,8 @@ spec:
       namespace: alloy
     - server: https://kubernetes.default.svc
       namespace: exit-node
+    - server: https://kubernetes.default.svc
+      namespace: pocket-id
   clusterResourceWhitelist:
     - group: "*"
       kind: "*"

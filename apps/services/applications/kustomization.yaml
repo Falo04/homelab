@@ -8,4 +8,3 @@ resources:
   - opengym.yaml
   - trek.yaml
   - livesync.yaml
-  - pocket-id.yaml

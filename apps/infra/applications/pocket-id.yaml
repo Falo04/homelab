@@ -4,7 +4,7 @@ metadata:
   name: pocket-id
   namespace: argocd
 spec:
-  project: service-apps-project
+  project: infra-apps-project
   sources:
     - repoURL: oci://ghcr.io/pocket-id/charts/pocket-id
       targetRevision: 3.0.0
@@ -29,7 +29,7 @@ spec:
 
     - repoURL: https://github.com/Falo04/homelab.git
       targetRevision: main
-      path: apps/services/pocket-id
+      path: apps/infra/pocket-id
 
   destination:
     server: https://kubernetes.default.svc
