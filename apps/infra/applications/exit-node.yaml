@@ -1,0 +1,45 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: exit-node
+  namespace: argocd
+spec:
+  project: infra-apps-project
+  sources:
+    - repoURL: https://github.com/Falo04/homelab.git
+      targetRevision: main
+      path: apps/infra/exit-node
+
+    - repoURL: https://github.com/Falo04/homelab.git
+      targetRevision: main
+      path: charts/tailnet-node
+      helm:
+        releaseName: exit-node
+        valuesObject:
+          hostname: exit-node
+          authSecret: tailscale-auth
+          ingress:
+            enabled: false
+          tailscale:
+            extraArgs:
+              - --advertise-exit-node
+            # All client traffic is encrypted in userspace, so allow more CPU
+            # than the chart default.
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                cpu: "1"
+                memory: 256Mi
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: exit-node
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

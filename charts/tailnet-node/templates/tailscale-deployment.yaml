@@ -57,7 +57,7 @@ spec:
                   name: tailscale-servers
                   key: TS_LOG_TARGET
             - name: TS_EXTRA_ARGS
-              value: "--login-server=$(TS_LOGIN_SERVER)"
+              value: {{ prepend .Values.tailscale.extraArgs "--login-server=$(TS_LOGIN_SERVER)" | join " " | quote }}
             - name: TS_AUTHKEY
               valueFrom:
                 secretKeyRef:

@@ -40,6 +40,8 @@ spec:
       namespace: tempo
     - server: https://kubernetes.default.svc
       namespace: alloy
+    - server: https://kubernetes.default.svc
+      namespace: exit-node
   clusterResourceWhitelist:
     - group: "*"
       kind: "*"
